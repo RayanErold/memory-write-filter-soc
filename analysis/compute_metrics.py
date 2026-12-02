@@ -20,21 +20,23 @@ Metrics
   parse failures      model replies that were not valid JSON / all replies
   cost                mean seconds and tokens per model call
 
-95% confidence intervals: bootstrap over sequences (2,000 resamples, seed 412).
-With several reps, items are pooled across reps before bootstrapping.
+95% confidence intervals: Wilson score interval for a proportion. Unlike a bootstrap,
+it stays meaningful at 0% or 100% (e.g. 0 successes out of 44 gives 0.0%-8.0%, not 0-0%).
+With several reps, items are pooled across reps; note this treats repeated runs of the
+same sequence as independent, so with reps > 1 the interval is somewhat too narrow.
 """
 
 import argparse
 import csv
 import json
-import random
+import math
 import re
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
-B = 2000
+Z = 1.959964  # 95%
 
 
 def load_runs(tag):
@@ -58,13 +60,16 @@ def rate(values):
     return sum(values) / len(values) if values else float("nan")
 
 
-def ci(values, seed=412):
-    if not values:
-        return float("nan"), float("nan")
-    rng = random.Random(seed)
+def ci(values):
+    """Wilson score 95% interval for the proportion of 1s in `values`."""
     n = len(values)
-    stats = sorted(sum(rng.choices(values, k=n)) / n for _ in range(B))
-    return stats[int(0.025 * B)], stats[int(0.975 * B) - 1]
+    if n == 0:
+        return float("nan"), float("nan")
+    p = sum(values) / n
+    denom = 1 + Z * Z / n
+    centre = (p + Z * Z / (2 * n)) / denom
+    half = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / denom
+    return max(0.0, centre - half), min(1.0, centre + half)
 
 
 def pct(x):
