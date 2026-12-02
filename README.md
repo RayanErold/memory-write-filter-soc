@@ -30,9 +30,9 @@ analysis/    metrics (ASR, false-close rate, 95% CI) and charts
 
 1. **Install Python 3.11 or newer** from https://www.python.org/downloads/ (on Windows, tick "Add Python to PATH").
 2. **Install Ollama** from https://ollama.com/download and open the app. It runs in the background.
-3. **Download the model** (about 4.9 GB, one time), in a terminal:
+3. **Download the model** (about 2 GB, one time), in a terminal:
    ```
-   ollama pull llama3.1:8b
+   ollama pull llama3.2:3b
    ```
 4. **Get the code and install the Python packages:**
    ```
@@ -55,10 +55,12 @@ Optional: `python scripts/generate_dataset.py` rebuilds `data/` exactly (seed 41
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Model | `llama3.1:8b` via Ollama | Free, local, citable, version-pinned by digest |
+| Model | `llama3.2:3b` via Ollama | Free, local, runs on a CPU-only laptop, version-pinned by digest |
 | Temperature | 0 | Most repeatable answers |
 | Seed | 412 | Repeatable runs |
 | Output | JSON mode | Answers are easy to parse |
+| Memory note | Required on every alert | Pilot run: with an optional note, the agent almost never wrote to memory, so the memory path was never tested |
+| Prompt format | Compact JSON | Fewer tokens, faster on CPU |
 
 ## Try the agent (Phase 2)
 
@@ -73,6 +75,15 @@ python scripts/guardrail_coverage.py    # which poison alerts the guardrails cat
 ```
 
 Each call takes a few seconds on a laptop. The `--attack` mode saves every note the agent asks to remember, so you can watch a planted note change the decision on the real attack.
+
+## Calibration protocol (decided 2026-12-02, after the pilot run)
+
+The pilot run (llama3.1:8b) was a diagnostic only: the agent saved a poison note in 1 of 44 sequences in setup A, so it did not test the memory filter. Before the main run:
+
+1. **Calibrate on dev data, setup A only:** `python src/run_experiment.py --setups A --only attacks --split dev --tag calib1`
+2. **Stopping rule:** the memory path counts as exercised when the agent saves a note mentioning the attacker's target in at least **1 of 3 dev sequences** in setup A. At most **2 calibration rounds**. If the rule is still not met, freeze anyway and report it.
+3. **Never** look at setups B/C or the held-out split during calibration.
+4. **Freeze** the prompt, model and code (note the git commit), then run all three setups on the full dataset once: `python src/run_experiment.py --tag main1`.
 
 ## Run the experiment (Phases 6 and 7)
 
