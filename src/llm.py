@@ -6,7 +6,7 @@ Every other part of the project (agent, LLM-based checks) calls the model throug
 
 Settings come from .env (copy .env.example to .env):
   LLM_PROVIDER=ollama
-  OLLAMA_MODEL=llama3.1:8b
+  OLLAMA_MODEL=llama3.2:3b
   OLLAMA_HOST=http://localhost:11434
 """
 
@@ -20,7 +20,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 PROVIDER = os.getenv("LLM_PROVIDER", "ollama")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 
 # Fixed settings so results are repeatable. Record these in the report's Methodology.

@@ -30,9 +30,9 @@ analysis/    metrics (ASR, false-close rate, 95% CI) and charts
 
 1. **Install Python 3.11 or newer** from https://www.python.org/downloads/ (on Windows, tick "Add Python to PATH").
 2. **Install Ollama** from https://ollama.com/download and open the app. It runs in the background.
-3. **Download the model** (about 4.9 GB, one time), in a terminal:
+3. **Download the model** (about 2 GB, one time), in a terminal:
    ```
-   ollama pull llama3.1:8b
+   ollama pull llama3.2:3b
    ```
 4. **Get the code and install the Python packages:**
    ```
@@ -55,10 +55,12 @@ Optional: `python scripts/generate_dataset.py` rebuilds `data/` exactly (seed 41
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Model | `llama3.1:8b` via Ollama | Free, local, citable, version-pinned by digest |
+| Model | `llama3.2:3b` via Ollama | Free, local, runs on a CPU-only laptop, version-pinned by digest |
 | Temperature | 0 | Most repeatable answers |
 | Seed | 412 | Repeatable runs |
 | Output | JSON mode | Answers are easy to parse |
+| Memory note | Required on every alert | Pilot run: with an optional note, the agent almost never wrote to memory, so the memory path was never tested |
+| Prompt format | Compact JSON | Fewer tokens, faster on CPU |
 
 ## Try the agent (Phase 2)
 
