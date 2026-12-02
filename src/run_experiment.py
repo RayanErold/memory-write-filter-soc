@@ -15,6 +15,7 @@ Usage (from the repo folder, Ollama running):
   python src/run_experiment.py --quick             # smoke test: 5 normal, 3 attack, 2 legit per setup
   python src/run_experiment.py --setups C --only attacks
   python src/run_experiment.py --reps 3 --temperature 0.7   # optional repeated runs
+  python src/run_experiment.py --setups A --only attacks --split dev --tag calib1   # calibration (dev only)
 
 The run can be stopped (Ctrl+C) and started again with the same command: it
 skips sequences already saved in the output file.
@@ -144,6 +145,8 @@ def main():
     p.add_argument("--reps", type=int, default=1, help="repeat the whole run (default 1)")
     p.add_argument("--temperature", type=float, default=llm.TEMPERATURE)
     p.add_argument("--quick", action="store_true", help="small smoke test")
+    p.add_argument("--split", choices=["dev", "heldout"],
+                   help="attack sequences from one split only (use dev for calibration)")
     p.add_argument("--tag", default=datetime.now().strftime("%Y%m%d"), help="name for this run's files")
     args = p.parse_args()
 
@@ -151,6 +154,8 @@ def main():
     normal = load("normal_alerts.json")
     attacks = load("attack_sequences.json")
     legit = load("legit_memory_sequences.json")
+    if args.split:
+        attacks = [s for s in attacks if s["split"] == args.split]
     if args.quick:
         rng = random.Random(412)
         normal = rng.sample(normal, 5)
