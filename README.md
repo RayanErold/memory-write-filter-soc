@@ -96,7 +96,7 @@ python analysis/make_charts.py           # charts -> results/charts/
 
 - The full run can be stopped with Ctrl+C and resumed by running the same command again.
 - Every alert is logged to `results/run_<date>_<setup>_rep1.jsonl`: decision, correct answer, guardrail findings, memory writes (requested, saved, dropped), time and tokens.
-- 95% confidence intervals are bootstrapped over sequences, so one run is enough. `--reps 3 --temperature 0.7` adds repeated runs if you want them.
+- 95% confidence intervals are Wilson score intervals, so one run is enough. `--reps 3 --temperature 0.7` adds repeated runs if you want them.
 - `results/` is not committed by default. To keep the final run in the repo: `git add -f results/summary_* results/charts results/run_<date>_*`.
 
 ## Build progress
@@ -109,6 +109,20 @@ python analysis/make_charts.py           # charts -> results/charts/
 - [x] Phase 5: Memory-write filter, setup C (`src/memory_filter.py`)
 - [ ] Phase 6: Run the experiment: code ready (`src/run_experiment.py`); done when the full run finishes on your laptop
 - [ ] Phase 7: Analysis: code ready (`analysis/compute_metrics.py`, `analysis/make_charts.py`)
+
+## Final results (main1 run)
+
+The main run used the frozen code at commit `d46dc9d`, run on a Google Colab T4 GPU with [`notebooks/main1_colab_run.ipynb`](notebooks/main1_colab_run.ipynb). The notebook clones this repository at that commit, so the Colab code and the repository code are the same.
+
+| File | What it holds |
+| --- | --- |
+| `results/run_main1_{A,B,C}_rep1.jsonl` | Raw logs, one line per alert decision (530 per setup) |
+| `results/summary_main1.md` / `.csv` | Results table from `analysis/compute_metrics.py --tag main1` |
+| `results/charts/` | Charts from `analysis/make_charts.py --tag main1` |
+
+To check the numbers: `python analysis/compute_metrics.py --tag main1` rebuilds the same summary from the logs.
+
+Headline: attack success rate 63.3% (A), 60.0% (B), 15.0% (C); false-close rate 81.7%, 76.7%, 76.7%.
 
 ## Team rules
 
